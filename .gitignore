@@ -1,0 +1,23 @@
+# Runtime & local database
+data/
+*.log
+
+# Private Internal Docs, Reference Media & Unused Exports (LOCAL ONLY)
+*.md
+.github/ISSUE_TEMPLATE/
+*.pdf
+dokumentasi.html
+referensi_menu/
+images/ss_*.png
+images/logo-bojoloro.jpg
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Dependencies & Build artifacts
+node_modules/
+.vercel/

@@ -1,0 +1,13 @@
+data/
+tests/
+referensi_menu/
+*.md
+*.pdf
+*.log
+.git/
+.github/
+.vercel/
+node_modules/
+images/ss_*.png
+images/logo-bojoloro.jpg
+dokumentasi.html

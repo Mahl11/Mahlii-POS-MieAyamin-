@@ -1,0 +1,807 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Mie Ayam Bojoloro POS - Kasir</title>
+    <link rel="manifest" href="manifest.json" />
+    <meta name="theme-color" content="#2C1608" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Bojoloro POS" />
+    <link rel="apple-touch-icon" href="images/icon.svg" />
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body>
+    <!-- Top Bar Header Kasir -->
+    <header class="app-header">
+      <div class="header-brand">
+        <img src="images/logo-bojoloro.png" alt="Logo Mie Ayam Bojoloro" class="brand-logo-img" />
+        <div class="brand-info">
+          <h1 id="headerStoreName">Mie Ayam <span>Bojoloro</span></h1>
+          <p class="brand-tagline" id="headerStoreMeta">Jl. Dr. Sumeru - Bogor • Buka 09:30 - 19:00</p>
+        </div>
+      </div>
+
+      <div class="header-center">
+        <div class="live-clock" id="liveClock"></div>
+        <span class="sync-pill" id="syncStatusPill" title="Status Sinkronisasi">● Lokal</span>
+      </div>
+
+      <div class="header-actions">
+        <button class="btn btn-secondary btn-sm" id="btnShiftInfo" title="Kelola Shift, Modal Awal & Kas Keluar">
+          <svg class="lucide-icon lucide-accent" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="8" r="5" />
+            <path d="M20 21a8 8 0 0 0-16 0" />
+          </svg>
+          <strong id="headerShiftName">Shift 1</strong>
+        </button>
+        <button class="btn btn-secondary btn-sm" id="btnOpenBills" title="Lihat Meja Terisi / Open Bill (Bayar Nanti)">
+          <svg class="lucide-icon lucide-accent" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 9V6a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v3" />
+            <path d="M3 16a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5a2 2 0 0 0-4 0v2H7v-2a2 2 0 0 0-4 0Z" />
+            <path d="M5 18v2" />
+            <path d="M19 18v2" />
+          </svg>
+          <span>Meja Aktif (<span id="openBillCountBadge">0</span>)</span>
+        </button>
+        <button class="btn btn-warning-soft btn-sm" id="btnClosingShift" title="Laporan Closing Shift & Setoran Kasir">
+          <svg class="lucide-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect width="16" height="20" x="4" y="2" rx="2" />
+            <line x1="8" x2="16" y1="6" y2="6" />
+            <line x1="16" x2="16" y1="14" y2="18" />
+            <path d="M16 10h.01" />
+            <path d="M12 10h.01" />
+            <path d="M8 10h.01" />
+            <path d="M12 14h.01" />
+            <path d="M8 14h.01" />
+            <path d="M12 18h.01" />
+            <path d="M8 18h.01" />
+          </svg>
+          <span>Closing</span>
+        </button>
+        <button class="btn btn-secondary btn-sm" id="btnKasirHistory" title="Riwayat Transaksi & Cetak Ulang Struk">
+          <svg class="lucide-icon lucide-accent" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+            <path d="M3 3v5h5" />
+            <path d="M12 7v5l4 2" />
+          </svg>
+          <span>Riwayat</span>
+        </button>
+        <button class="btn btn-primary btn-sm" id="btnSwitchRoleModalTrigger" title="Beralih ke Dapur / Owner">
+          <span>Role: Kasir</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main POS Workspace (Tanpa Sidebar Buang Ruang) -->
+    <main class="pos-workspace">
+      <div class="pos-layout">
+        <!-- Left Column: Menu Catalog -->
+        <section class="pos-catalog-column">
+          <div class="catalog-header-bar">
+            <div class="catalog-header-top">
+              <div class="search-box">
+                <svg class="search-icon-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="11" cy="11" r="8" />
+                  <path d="m21 21-4.3-4.3" />
+                </svg>
+                <input
+                  type="text"
+                  id="searchInput"
+                  placeholder="Cari menu Bojoloro... (Shortcut: /)"
+                  autocomplete="off"
+                />
+                <button type="button" class="btn-clear-search" id="btnClearSearch" title="Hapus pencarian" style="display:none">&times;</button>
+              </div>
+              <div class="view-toggle-btns">
+                <button class="btn-view-toggle active" id="btnViewGrid" title="Tampilan Grid">Grid</button>
+                <button class="btn-view-toggle" id="btnViewList" title="Tampilan Daftar Ringkas">Daftar</button>
+              </div>
+            </div>
+
+            <!-- Dynamic Category Tabs -->
+            <div class="category-tabs" id="categoryTabs"></div>
+          </div>
+
+          <!-- Banner Penanda Tarif Ojol Aktif -->
+          <div class="ojol-price-banner" id="ojolPriceBanner" style="display:none;">
+            <svg class="lucide-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="18.5" cy="17.5" r="3.5" />
+              <circle cx="5.5" cy="17.5" r="3.5" />
+              <circle cx="15" cy="5" r="1" />
+              <path d="M12 17.5V14l-3-3 4-3 2 3h2" />
+            </svg>
+            <span><strong>Tarif Ojol / Online Aktif</strong> — Harga menu & keranjang otomatis menyesuaikan daftar GrabFood/Online.</span>
+          </div>
+
+          <!-- Responsive Menu Grid -->
+          <div class="menu-grid" id="menuGrid"></div>
+        </section>
+
+        <!-- Right Column / Mobile Slide-Up Drawer: Cart Panel -->
+        <aside class="pos-cart-column" id="posCartColumn">
+          <div class="cart-drawer-backdrop" id="cartDrawerBackdrop"></div>
+          <div class="cart-card">
+            <div class="cart-header">
+              <div style="display:flex; align-items:center; gap:8px;">
+                <button type="button" class="btn-close-drawer" id="btnCloseCartDrawer" aria-label="Tutup Keranjang">&times;</button>
+                <h3>Detail Pesanan</h3>
+              </div>
+              <div class="cart-header-actions">
+                <button class="btn btn-secondary btn-sm" id="btnHoldOrder" title="Simpan sementara tanpa kirim ke dapur">Hold</button>
+                <button class="btn btn-secondary btn-sm" id="btnViewDrafts" title="Daftar pesanan tersimpan">Draft (<span id="draftCountBadge">0</span>)</button>
+                <button class="btn-reset-cart" id="btnResetCart" title="Kosongkan keranjang">
+                  <svg class="lucide-icon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                    <path d="M3 3v5h5" />
+                  </svg>
+                  <span>Reset</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Active Open Bill Banner (when editing an unpaid table) -->
+            <div class="open-bill-banner" id="activeOpenBillBanner" style="display:none;">
+              <span id="activeOpenBillText">Sedang buka tagihan Meja</span>
+              <button type="button" class="btn-link-danger" id="btnDetachOpenBill">Batal Edit</button>
+            </div>
+
+            <!-- Order Info Inputs -->
+            <div class="order-meta-box">
+              <div class="order-type-selector">
+                <button class="btn-order-type active" data-type="Dine-in">
+                  <svg class="lucide-icon" xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2" />
+                    <path d="M7 2v20" />
+                    <path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7" />
+                  </svg>
+                  <span>Dine-in</span>
+                </button>
+                <button class="btn-order-type" data-type="Bungkus">
+                  <svg class="lucide-icon" xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z" />
+                    <path d="M12 22V12" />
+                    <path d="m3.3 7 7.703 4.734a2 2 0 0 0 1.994 0L20.7 7" />
+                    <path d="m7.5 4.27 9 5.15" />
+                  </svg>
+                  <span>Bungkus</span>
+                </button>
+                <button class="btn-order-type" data-type="Ojol">
+                  <svg class="lucide-icon" xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="18.5" cy="17.5" r="3.5" />
+                    <circle cx="5.5" cy="17.5" r="3.5" />
+                    <circle cx="15" cy="5" r="1" />
+                    <path d="M12 17.5V14l-3-3 4-3 2 3h2" />
+                  </svg>
+                  <span>Ojol</span>
+                </button>
+              </div>
+              <div class="meta-row">
+                <div class="meta-group" id="tableSelectGroup">
+                  <label for="tableSelect">NO. MEJA</label>
+                  <select id="tableSelect">
+                    <option value="Meja 01">Meja 01</option>
+                    <option value="Meja 02">Meja 02</option>
+                    <option value="Meja 03">Meja 03</option>
+                    <option value="Meja 04">Meja 04</option>
+                    <option value="Meja 05">Meja 05</option>
+                    <option value="Meja 06">Meja 06</option>
+                    <option value="Meja 07">Meja 07</option>
+                    <option value="Meja 08">Meja 08</option>
+                    <option value="Meja 09">Meja 09</option>
+                    <option value="Meja 10">Meja 10</option>
+                    <option value="Meja 11">Meja 11</option>
+                    <option value="Meja 12">Meja 12</option>
+                    <option value="Meja 13">Meja 13</option>
+                    <option value="Meja 14">Meja 14</option>
+                    <option value="Meja 15">Meja 15</option>
+                  </select>
+                </div>
+                <div class="meta-group" id="ojolPlatformGroup" style="display:none;">
+                  <label for="ojolPlatformSelect">APLIKASI OJOL</label>
+                  <select id="ojolPlatformSelect">
+                    <option value="GoFood">GoFood</option>
+                    <option value="GrabFood">GrabFood</option>
+                    <option value="ShopeeFood">ShopeeFood</option>
+                  </select>
+                </div>
+                <div class="meta-group flex-2">
+                  <label for="customerNameInput" id="customerLabelText">PELANGGAN</label>
+                  <input type="text" id="customerNameInput" placeholder="Nama Pelanggan (opsional)" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Cart Items -->
+            <div class="cart-items-wrapper" id="cartItemsList"></div>
+
+            <!-- Totals -->
+            <div class="cart-footer">
+              <div class="summary-line">
+                <span>Subtotal</span>
+                <strong id="cartSubtotal">Rp 0</strong>
+              </div>
+              <div class="summary-line text-muted" id="cartTaxLine">
+                <span id="cartTaxLabel">Pajak (0%)</span>
+                <strong id="cartTax">Rp 0</strong>
+              </div>
+              <div class="summary-line total-line">
+                <span>Total Bayar</span>
+                <strong id="cartTotal" class="text-primary">Rp 0</strong>
+              </div>
+
+              <div class="cart-cta-group">
+                <button class="btn btn-secondary btn-send-kitchen" id="btnSendToKitchenOnly" disabled title="Kirim ke layar Dapur sekarang & bayar saat selesai makan">
+                  <span id="btnSendKitchenIcon" style="display:inline-flex; align-items:center;">
+                    <svg class="lucide-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M19 9V6a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v3" />
+                      <path d="M3 16a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5a2 2 0 0 0-4 0v2H7v-2a2 2 0 0 0-4 0Z" />
+                      <path d="M5 18v2" />
+                      <path d="M19 18v2" />
+                    </svg>
+                  </span>
+                  <span id="btnSendKitchenLabel">Simpan Meja (Bayar Nanti)</span>
+                </button>
+                <button class="btn btn-primary btn-block btn-lg" id="btnCheckout" disabled>
+                  <svg class="lucide-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect width="20" height="14" x="2" y="5" rx="2" />
+                    <line x1="2" x2="22" y1="10" y2="10" />
+                  </svg>
+                  <span id="btnCheckoutLabel">BAYAR SEKARANG</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <!-- Sticky Mobile/Portrait Tablet Floating Cart Bar -->
+    <div class="mobile-cart-bar" id="mobileCartBar">
+      <div class="mobile-cart-info">
+        <span class="mobile-cart-count" id="mobileCartCount">0 Item</span>
+        <strong class="mobile-cart-total" id="mobileCartTotal">Rp 0</strong>
+      </div>
+      <button type="button" class="btn btn-primary" id="btnOpenCartDrawer">
+        Lihat Pesanan ➔
+      </button>
+    </div>
+
+    <!-- MODAL: CATATAN & PILIHAN VARIAN ITEM -->
+    <div class="modal-overlay" id="itemNotesModal">
+      <div class="modal-card modal-sm">
+        <div class="modal-header">
+          <h3 id="itemNotesTitle">Catatan Item</h3>
+          <button class="btn-close" id="btnCloseItemNotes">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div id="itemQuickOptionsWrap" style="margin-bottom:12px; display:none;">
+            <label class="field-label">PILIH VARIAN:</label>
+            <div class="chip-grid" id="itemQuickOptionsGrid"></div>
+          </div>
+          <label class="field-label">CATATAN DAPUR CEPAT:</label>
+          <div class="chip-grid" id="itemPresetNotesGrid" style="margin-bottom:12px;">
+            <button type="button" class="note-chip" data-note="Kuah Pisah">Kuah Pisah</button>
+            <button type="button" class="note-chip" data-note="Tanpa Daun Bawang">Tanpa Daun Bawang</button>
+            <button type="button" class="note-chip" data-note="Tanpa Vetsin">Tanpa Vetsin</button>
+            <button type="button" class="note-chip" data-note="Sambal Pisah">Sambal Pisah</button>
+            <button type="button" class="note-chip" data-note="Es Sedikit">Es Sedikit</button>
+            <button type="button" class="note-chip" data-note="Sedang">Sedang</button>
+            <button type="button" class="note-chip" data-note="Pedas">Pedas</button>
+          </div>
+          <label class="field-label" for="itemNotesInput">CATATAN KHUSUS:</label>
+          <input type="text" id="itemNotesInput" class="form-input" placeholder="Contoh: Tanpa seledri, mie agak lembek..." />
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" id="btnCancelItemNotes">Batal</button>
+          <button class="btn btn-primary" id="btnSaveItemNotes">Simpan Catatan</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: MEJA AKTIF / OPEN BILLS (BAYAR NANTI) -->
+    <div class="modal-overlay" id="openBillsModal">
+      <div class="modal-card" style="max-width:620px;">
+        <div class="modal-header">
+          <h3>
+            <svg class="lucide-icon lucide-accent" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M19 9V6a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v3" />
+              <path d="M3 16a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5a2 2 0 0 0-4 0v2H7v-2a2 2 0 0 0-4 0Z" />
+              <path d="M5 18v2" />
+              <path d="M19 18v2" />
+            </svg>
+            <span>Daftar Meja Aktif (Open Bill)</span>
+          </h3>
+          <button class="btn-close" id="btnCloseOpenBills">&times;</button>
+        </div>
+        <div class="modal-body">
+          <p class="text-muted" style="font-size:0.85rem; margin-bottom:12px;">
+            Pesanan di bawah sudah dikirim ke Dapur dan menunggu pembayaran pelanggan.
+          </p>
+          <div id="openBillsList" class="stack-list"></div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" id="btnCloseOpenBillsFooter">Tutup</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: KELOLA SHIFT & KAS KELUAR -->
+    <div class="modal-overlay" id="shiftModal">
+      <div class="modal-card modal-sm">
+        <div class="modal-header">
+          <h3>
+            <svg class="lucide-icon lucide-accent" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="8" r="5" />
+              <path d="M20 21a8 8 0 0 0-16 0" />
+            </svg>
+            <span>Shift Kasir & Kas Laci</span>
+          </h3>
+          <button class="btn-close" id="btnCloseShiftModal">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="field-label" for="shiftCashierNameInput">Nama Kasir Bertugas</label>
+            <input type="text" id="shiftCashierNameInput" class="form-input" placeholder="Contoh: Kasir Pagi / Rina" />
+          </div>
+          <div class="form-group">
+            <label class="field-label" for="shiftOpeningCashInput">Modal Awal Laci (Rp)</label>
+            <input type="number" id="shiftOpeningCashInput" class="form-input" min="0" placeholder="200000" />
+          </div>
+          <button class="btn btn-primary btn-block" id="btnSaveShiftInfo" style="margin-bottom:16px;">Simpan Info Shift</button>
+
+          <hr style="border:none; border-top:1px dashed var(--border-color); margin:12px 0;" />
+          <label class="field-label">CATAT KAS KELUAR (BELANJA HARIAN LACI)</label>
+          <div class="meta-row" style="margin-bottom:8px;">
+            <input type="text" id="cashOutNoteInput" class="form-input flex-2" placeholder="Ket: Es batu / Gas / Galon" />
+            <input type="number" id="cashOutAmountInput" class="form-input" min="1" placeholder="Rp" />
+          </div>
+          <button class="btn btn-secondary btn-block" id="btnAddCashOut">+ Catat Kas Keluar</button>
+          <div id="shiftCashOutList" class="stack-list" style="margin-top:10px; max-height:140px; overflow-y:auto;"></div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" id="btnCloseShiftFooter">Tutup</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: DRAFT HELD ORDERS -->
+    <div class="modal-overlay" id="holdOrdersModal">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3>Daftar Pesanan Di-Hold (Drafts)</h3>
+          <button class="btn-close" id="btnCloseHoldOrders">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div id="holdOrdersList" class="stack-list"></div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" id="btnCancelHoldOrders">Tutup</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: CHECKOUT & PEMBAYARAN -->
+    <div class="modal-overlay" id="checkoutModal">
+      <div class="modal-card modal-checkout">
+        <div class="modal-header">
+          <h3>Pembayaran Transaksi Kasir</h3>
+          <button class="btn-close" id="btnCloseCheckout">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="checkout-method-selector">
+            <button class="btn-pay-method active" data-method="Tunai">
+              <svg class="lucide-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect width="20" height="12" x="2" y="6" rx="2" />
+                <circle cx="12" cy="12" r="2" />
+                <path d="M6 12h.01M18 12h.01" />
+              </svg>
+              <span>Tunai</span>
+            </button>
+            <button class="btn-pay-method" data-method="QRIS">
+              <svg class="lucide-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect width="5" height="5" x="3" y="3" rx="1" />
+                <rect width="5" height="5" x="16" y="3" rx="1" />
+                <rect width="5" height="5" x="3" y="16" rx="1" />
+                <path d="M21 16h-3a2 2 0 0 0-2 2v3" />
+                <path d="M21 21v.01" />
+                <path d="M12 7v3a2 2 0 0 1-2 2H7" />
+                <path d="M3 12h.01" />
+                <path d="M12 3h.01" />
+                <path d="M12 16v.01" />
+                <path d="M16 12h1" />
+                <path d="M21 12v.01" />
+                <path d="M12 21v-1" />
+              </svg>
+              <span>QRIS</span>
+            </button>
+            <button class="btn-pay-method" data-method="Transfer">
+              <svg class="lucide-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="3" x2="21" y1="22" y2="22" />
+                <line x1="6" x2="6" y1="18" y2="11" />
+                <line x1="10" x2="10" y1="18" y2="11" />
+                <line x1="14" x2="14" y1="18" y2="11" />
+                <line x1="18" x2="18" y1="18" y2="11" />
+                <polygon points="12 2 20 7 4 7" />
+              </svg>
+              <span>Transfer / EDC</span>
+            </button>
+          </div>
+
+          <div class="checkout-summary-box">
+            <div class="checkout-detail-item"><span>Subtotal:</span><strong id="checkoutSubtotal">Rp 0</strong></div>
+            <div class="checkout-detail-item"><span>Pajak:</span><strong id="checkoutTax">Rp 0</strong></div>
+            <div class="checkout-detail-item total-row"><span>Total Tagihan:</span><strong id="checkoutGrandTotal" class="text-primary">Rp 0</strong></div>
+          </div>
+
+          <!-- TUNAI PANEL -->
+          <div id="cashPaymentGroup">
+            <div class="quick-cash-grid">
+              <button class="btn-quick-cash" data-cash="pas">Uang Pas</button>
+              <button class="btn-quick-cash" data-cash="20000">20rb</button>
+              <button class="btn-quick-cash" data-cash="50000">50rb</button>
+              <button class="btn-quick-cash" data-cash="100000">100rb</button>
+            </div>
+
+            <div class="cash-split-row">
+              <div>
+                <label class="field-label" for="payGivenInput">DITERIMA (RP)</label>
+                <input type="number" id="payGivenInput" placeholder="0" min="0" class="cash-input-lg" />
+              </div>
+              <div class="change-box">
+                <span>KEMBALIAN</span>
+                <strong id="payChangeText">Rp 0</strong>
+              </div>
+            </div>
+
+            <div class="numpad-container">
+              <button class="keypad-btn cashier-numpad" data-num="1">1</button>
+              <button class="keypad-btn cashier-numpad" data-num="2">2</button>
+              <button class="keypad-btn cashier-numpad" data-num="3">3</button>
+              <button class="keypad-btn cashier-numpad" data-num="4">4</button>
+              <button class="keypad-btn cashier-numpad" data-num="5">5</button>
+              <button class="keypad-btn cashier-numpad" data-num="6">6</button>
+              <button class="keypad-btn cashier-numpad" data-num="7">7</button>
+              <button class="keypad-btn cashier-numpad" data-num="8">8</button>
+              <button class="keypad-btn cashier-numpad" data-num="9">9</button>
+              <button class="keypad-btn cashier-numpad key-danger" data-num="C">C</button>
+              <button class="keypad-btn cashier-numpad" data-num="0">0</button>
+              <button class="keypad-btn cashier-numpad key-warn" data-num="DEL">⌫</button>
+            </div>
+          </div>
+
+          <!-- QRIS PANEL -->
+          <div id="qrisPaymentGroup" class="noncash-panel" style="display:none;">
+            <div class="noncash-box">
+              <strong>Pembayaran via QRIS</strong>
+              <p>Pastikan pelanggan telah scan QRIS warung sesuai nominal tagihan dan notifikasi masuk telah muncul.</p>
+              <div class="noncash-amount" id="qrisAmountLabel">Rp 0</div>
+              <label class="checkbox-confirm">
+                <input type="checkbox" id="qrisConfirmCheck" checked />
+                <span>Dana QRIS sudah terkonfirmasi masuk</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- TRANSFER / EDC PANEL -->
+          <div id="transferPaymentGroup" class="noncash-panel" style="display:none;">
+            <div class="noncash-box">
+              <strong>Transfer Bank / Mesin EDC</strong>
+              <div class="meta-row" style="margin-top:10px;">
+                <div class="meta-group">
+                  <label>BANK / EDC</label>
+                  <select id="edcBankSelect">
+                    <option value="BCA">BCA</option>
+                    <option value="Mandiri">Mandiri</option>
+                    <option value="BRI">BRI</option>
+                    <option value="BNI">BNI</option>
+                    <option value="Lainnya">Lainnya</option>
+                  </select>
+                </div>
+                <div class="meta-group flex-2">
+                  <label>NO. REF / APPROVAL (OPSIONAL)</label>
+                  <input type="text" id="edcRefInput" placeholder="Contoh: APPR 482910" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" id="btnCancelCheckout">Batal</button>
+          <button class="btn btn-primary btn-lg" id="btnConfirmPay" style="flex:1;">
+            <svg class="lucide-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" />
+              <path d="m9 12 2 2 4-4" />
+            </svg>
+            <span>Selesaikan & Bayar</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: STRUK THERMAL -->
+    <div class="modal-overlay" id="receiptModal">
+      <div class="modal-card modal-sm">
+        <div class="modal-header">
+          <h3>Struk Pembayaran</h3>
+          <button class="btn-close" id="btnCloseReceipt">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="thermal-receipt" id="receiptPrintArea">
+            <div class="receipt-head">
+              <div id="receiptHalalContainer" class="receipt-halal-wrap"></div>
+              <h3 id="receiptStoreName">MIE AYAM BOJOLORO</h3>
+              <small id="receiptStoreAddress">Jl. Dr. Sumeru - Bogor</small><br />
+              <small id="receiptStorePhone">Telp: 0811-1437-675</small><br />
+              <small id="receiptTxId">TRX-000</small>
+            </div>
+            <hr class="receipt-hr" />
+            <div class="receipt-row">
+              <span id="receiptDateTime"></span>
+              <span id="receiptType">Dine-in</span>
+            </div>
+            <div class="receipt-row">
+              <span id="receiptCustomer" style="font-weight:700;">Pelanggan</span>
+              <span id="receiptCashier">Kasir</span>
+            </div>
+            <hr class="receipt-hr" />
+            <div id="receiptItemsList"></div>
+            <hr class="receipt-hr" />
+            <div class="receipt-row"><span>Subtotal:</span><span id="receiptSubtotal">Rp 0</span></div>
+            <div class="receipt-row"><span>Pajak:</span><span id="receiptTax">Rp 0</span></div>
+            <div class="receipt-row receipt-total-row"><span>TOTAL:</span><span id="receiptTotal">Rp 0</span></div>
+            <hr class="receipt-hr" />
+            <div class="receipt-row"><span>Metode:</span><span id="receiptPayMethod">Tunai</span></div>
+            <div class="receipt-row"><span>Diterima:</span><span id="receiptPayGiven">Rp 0</span></div>
+            <div class="receipt-row"><span>Kembali:</span><span id="receiptChange">Rp 0</span></div>
+            <div class="receipt-foot">
+              <small id="receiptFooterMsg">Terima Kasih! Sejak 2003, Setia Menjaga Rasa</small>
+              <div class="receipt-qr-wrap">
+                <div id="receiptQrContainer" class="receipt-qr-box"></div>
+                <small class="receipt-qr-title">Scan QR untuk Ulasan Mie Ayam Bojoloro</small>
+                <small id="receiptFootAddress" class="receipt-qr-addr">Jl. Dr. Sumeru - Bogor • Telp: 0811-1437-675</small>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" id="btnFinishReceipt">Selesai</button>
+          <button class="btn btn-primary" id="btnPrintReceipt">
+            <svg class="lucide-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+              <path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6" />
+              <rect width="12" height="8" x="6" y="14" rx="1" />
+            </svg>
+            <span>Cetak Struk</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: RIWAYAT TRANSAKSI KASIR -->
+    <div class="modal-overlay" id="kasirHistoryModal">
+      <div class="modal-card" style="max-width:680px;">
+        <div class="modal-header">
+          <h3>Riwayat Transaksi Kasir</h3>
+          <button class="btn-close" id="btnCloseKasirHistory">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div style="margin-bottom:12px;">
+            <input type="text" id="searchKasirTxInput" class="form-input" placeholder="Cari ID Transaksi / Nama Pelanggan / No. Meja..." />
+          </div>
+          <div id="kasirHistoryList" class="stack-list" style="max-height:420px; overflow-y:auto;"></div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" id="btnCloseKasirHistoryFooter">Tutup</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: DETAIL TRANSAKSI -->
+    <div class="modal-overlay" id="txDetailModal">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3>Detail Rincian Transaksi</h3>
+          <button class="btn-close" id="btnCloseTxDetail">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="tx-detail-head">
+            <div>
+              <h4 id="tdTxId">TRX-000</h4>
+              <small id="tdDateTime" class="text-muted"></small>
+            </div>
+            <div style="text-align:right;">
+              <span id="tdType" class="badge badge-warning">Dine-in</span>
+              <strong id="tdCustomer" style="display:block; margin-top:4px; font-size:0.9rem;"></strong>
+            </div>
+          </div>
+          <div id="tdItemsList" class="checkout-summary-box"></div>
+          <div class="checkout-summary-box">
+            <div class="checkout-detail-item"><span>Subtotal:</span><strong id="tdSubtotal">Rp 0</strong></div>
+            <div class="checkout-detail-item"><span>Pajak:</span><strong id="tdTax">Rp 0</strong></div>
+            <div class="checkout-detail-item total-row"><span>Total Bayar:</span><strong id="tdTotal" class="text-primary">Rp 0</strong></div>
+            <hr style="margin:8px 0; border:none; border-top:1px dashed var(--border-color);" />
+            <div class="checkout-detail-item"><span>Metode:</span><strong id="tdPayMethod">Tunai</strong></div>
+            <div class="checkout-detail-item"><span>Diterima:</span><strong id="tdPayGiven">Rp 0</strong></div>
+            <div class="checkout-detail-item"><span>Kembalian:</span><strong id="tdChange" style="color:var(--success);">Rp 0</strong></div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" id="btnFinishTxDetail">Tutup</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: CLOSING SHIFT KASIR (Z-REPORT) -->
+    <div class="modal-overlay" id="closingShiftModal">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3>
+            <svg class="lucide-icon lucide-accent" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect width="16" height="20" x="4" y="2" rx="2" />
+              <line x1="8" x2="16" y1="6" y2="6" />
+              <line x1="16" x2="16" y1="14" y2="18" />
+              <path d="M16 10h.01" />
+              <path d="M12 10h.01" />
+              <path d="M8 10h.01" />
+              <path d="M12 14h.01" />
+              <path d="M8 14h.01" />
+              <path d="M12 18h.01" />
+              <path d="M8 18h.01" />
+            </svg>
+            <span>Laporan Closing Shift Kasir</span>
+          </h3>
+          <button class="btn-close" id="btnCloseClosingShift">&times;</button>
+        </div>
+        <div class="modal-body" id="closingReportPrintArea">
+          <div class="closing-summary-banner">
+            <div>
+              <strong style="display:block; font-size:0.95rem;">Ringkasan Setoran Shift Aktif</strong>
+              <small id="csDateText" class="text-muted"></small>
+              <small id="csCashierLabel" class="text-muted" style="display:block;"></small>
+            </div>
+            <span id="csTxCountVal" class="badge badge-warning">0 Transaksi</span>
+          </div>
+
+          <div class="closing-kpi-grid">
+            <div class="closing-kpi-box">
+              <small>OMSET PENJUALAN</small>
+              <strong id="csTotalOmsetVal" class="text-primary">Rp 0</strong>
+            </div>
+            <div class="closing-kpi-box">
+              <small>MODAL AWAL + TUNAI - KAS KELUAR</small>
+              <strong id="csTotalCashVal" style="color:var(--success);">Rp 0</strong>
+            </div>
+            <div class="closing-kpi-box">
+              <small>QRIS</small>
+              <strong id="csTotalQrisVal" style="color:var(--info);">Rp 0</strong>
+            </div>
+            <div class="closing-kpi-box">
+              <small>TRANSFER / EDC</small>
+              <strong id="csTotalTransferVal" style="color:#7c3aed;">Rp 0</strong>
+            </div>
+          </div>
+
+          <div class="closing-breakdown-mini">
+            <span>Modal Awal: <strong id="csOpeningVal">Rp 0</strong></span>
+            <span>Penjualan Tunai: <strong id="csCashSalesVal">Rp 0</strong></span>
+            <span>Kas Keluar: <strong id="csCashOutVal" style="color:var(--danger);">Rp 0</strong></span>
+          </div>
+
+          <div class="closing-drawer-box">
+            <label class="field-label" for="csCashActualInput" style="color:#78350F;">INPUT UANG FISIK DI LACI (RP):</label>
+            <input type="number" id="csCashActualInput" min="0" placeholder="0" class="cash-input-lg" style="margin-bottom:8px; border-color:var(--brand-amber);" />
+            <div class="closing-diff-row">
+              <span>Status Selisih Laci:</span>
+              <strong id="csCashDiffText">Rp 0 (Sesuai)</strong>
+            </div>
+            <div style="margin-top:10px;">
+              <label class="field-label" for="csNotesInput" style="color:#78350F;">CATATAN SETORAN SHIFT:</label>
+              <input type="text" id="csNotesInput" class="form-input" placeholder="Contoh: Setoran lengkap ke Owner / titip uang receh..." />
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer" style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-secondary" id="btnCancelClosingShift">Batal</button>
+          <button class="btn btn-secondary" id="btnPrintClosingReport">
+            <svg class="lucide-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+              <path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6" />
+              <rect width="12" height="8" x="6" y="14" rx="1" />
+            </svg>
+            <span>Cetak Z-Report</span>
+          </button>
+          <button class="btn btn-primary" id="btnConfirmClosingShift" style="flex:1;">
+            <svg class="lucide-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+            </svg>
+            <span>Selesaikan Closing</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: SWITCH ROLE SELECTOR -->
+    <div class="modal-overlay" id="switchRoleModal">
+      <div class="modal-card modal-sm">
+        <div class="modal-header">
+          <h3>Beralih Role Pengguna</h3>
+          <button class="btn-close" id="btnCloseSwitchRole">&times;</button>
+        </div>
+        <div class="modal-body" style="display:flex; flex-direction:column; gap:10px;">
+          <a href="index.html" class="btn btn-secondary btn-lg role-choice-card">
+            <div>
+              <strong>Mode Kasir (POS)</strong>
+              <small>Pencatatan pesanan & transaksi kasir</small>
+            </div>
+          </a>
+          <a href="dapur.html" class="btn btn-secondary btn-lg role-choice-card" id="roleDapurLink">
+            <div>
+              <strong>Mode Dapur (KDS)</strong>
+              <small>Layar antrean masakan real-time</small>
+            </div>
+          </a>
+          <button class="btn btn-secondary btn-lg role-choice-card" id="btnSelectOwnerRole">
+            <div>
+              <strong>Mode Owner (Admin)</strong>
+              <small>Laporan omset, kelola menu, stok & pengaturan (Wajib PIN)</small>
+            </div>
+          </button>
+          <a href="poster_qr.html" target="_blank" class="btn btn-secondary btn-sm" style="margin-top:4px;">
+            <svg class="lucide-icon lucide-accent" xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+              <path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6" />
+              <rect width="12" height="8" x="6" y="14" rx="1" />
+            </svg>
+            <span>Buka Poster QR Ulasan Meja</span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: PIN VERIFICATION (OWNER & VOID AUTH) -->
+    <div class="modal-overlay" id="portalPinModal">
+      <div class="modal-card modal-sm">
+        <div class="modal-header">
+          <h3 id="portalPinTitle">Verifikasi PIN Owner</h3>
+          <button class="btn-close" id="btnClosePortalPin">&times;</button>
+        </div>
+        <div class="modal-body">
+          <label class="field-label" id="portalPinSubtitle">Masukkan PIN Keamanan Owner:</label>
+          <input type="password" id="portalPinDisplay" readonly placeholder="••••" class="pin-display-input" />
+          <div class="keypad-grid">
+            <button class="keypad-btn owner-pin-key" data-key="1">1</button>
+            <button class="keypad-btn owner-pin-key" data-key="2">2</button>
+            <button class="keypad-btn owner-pin-key" data-key="3">3</button>
+            <button class="keypad-btn owner-pin-key" data-key="4">4</button>
+            <button class="keypad-btn owner-pin-key" data-key="5">5</button>
+            <button class="keypad-btn owner-pin-key" data-key="6">6</button>
+            <button class="keypad-btn owner-pin-key" data-key="7">7</button>
+            <button class="keypad-btn owner-pin-key" data-key="8">8</button>
+            <button class="keypad-btn owner-pin-key" data-key="9">9</button>
+            <button class="keypad-btn owner-pin-key key-danger" data-key="C">C</button>
+            <button class="keypad-btn owner-pin-key" data-key="0">0</button>
+            <button class="keypad-btn owner-pin-key key-success" data-key="OK">OK</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HOST KHUSUS CETAK THERMAL -->
+    <div id="printThermalHost" aria-hidden="true"></div>
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="js/storage.js"></script>
+    <script src="js/qrcode.js"></script>
+    <script src="js/kasir.js"></script>
+    <script>
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("./sw.js").catch(() => {});
+        });
+      }
+    </script>
+  </body>
+</html>

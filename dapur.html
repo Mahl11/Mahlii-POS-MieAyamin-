@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Mie Ayam Bojoloro - Layar Dapur (KDS)</title>
+    <link rel="manifest" href="manifest.json" />
+    <meta name="theme-color" content="#2C1608" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <link rel="apple-touch-icon" href="images/icon.svg" />
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body class="kds-body">
+    <!-- Header Dapur -->
+    <header class="app-header">
+      <div class="header-brand">
+        <img src="images/logo-bojoloro.png" alt="Logo Mie Ayam Bojoloro" class="brand-logo-img" />
+        <div class="brand-info">
+          <h1>Bojoloro <span>DAPUR</span></h1>
+          <p class="brand-tagline">Kitchen Display System (Antrean Real-Time)</p>
+        </div>
+      </div>
+
+      <div class="header-center">
+        <div class="live-clock" id="liveClock"></div>
+        <span class="sync-pill" id="syncStatusPill">● Lokal</span>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="btn btn-secondary btn-sm" id="btnToggleKdsSound">
+          <svg class="lucide-icon lucide-accent" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M8.7 3A6 6 0 0 1 18 8a21.3 21.3 0 0 0 .6 5" />
+            <path d="M17 17H3s3-2 3-9a4.67 4.67 0 0 1 .3-1.7" />
+            <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+            <path d="m2 2 20 20" />
+          </svg>
+          <span>Aktifkan Suara</span>
+        </button>
+        <div class="kds-active-badge">
+          Aktif: <span id="kdsActiveCountBadge">0</span>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" id="btnKdsSwitchRole">
+          Beralih Role
+        </button>
+      </div>
+    </header>
+
+    <!-- Banner saat Mode Dapur Dinonaktifkan Owner -->
+    <div class="kds-disabled-banner" id="kdsDisabledBanner" style="display:none;">
+      <div>
+        <strong>Mode Dapur (KDS) Sedang Dinonaktifkan (Mode Kasir Tunggal)</strong>
+        <small>Pesanan baru dari Kasir tidak dikirim ke layar ini. Aktifkan kembali lewat Panel Owner → Pengaturan bila perangkat dapur sudah digunakan.</small>
+      </div>
+      <a href="index.html" class="btn btn-primary btn-sm">← Kembali ke Kasir</a>
+    </div>
+
+    <!-- Kitchen Item Aggregator Strip -->
+    <section class="kds-summary-strip" id="kdsSummaryStrip" style="display:none;">
+      <span class="kds-summary-title">
+        <svg class="lucide-icon lucide-accent" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z" />
+        </svg>
+        <span>Rekap Masak Aktif:</span>
+      </span>
+      <div class="kds-summary-chips" id="kdsSummaryChips"></div>
+    </section>
+
+    <!-- Filter Status Pesanan -->
+    <div class="kds-filters-bar">
+      <div class="kds-filters">
+        <button class="kds-filter-btn active" data-status="active">Antrean Aktif</button>
+        <button class="kds-filter-btn" data-status="Masuk">Baru Masuk</button>
+        <button class="kds-filter-btn" data-status="Diproses">Sedang Dimasak</button>
+        <button class="kds-filter-btn" data-status="Selesai">Selesai</button>
+        <button class="kds-filter-btn" data-status="all">Semua</button>
+      </div>
+      <button type="button" class="btn btn-secondary btn-sm" id="btnClearFinishedKds">
+        <svg class="lucide-icon" xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 6h18" />
+          <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+          <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+        </svg>
+        <span>Bersihkan Selesai</span>
+      </button>
+    </div>
+
+    <!-- KDS Main Grid -->
+    <main class="kds-container">
+      <div class="kds-grid" id="kdsOrdersGrid"></div>
+    </main>
+
+    <!-- Switch Role Modal -->
+    <div class="modal-overlay" id="kdsRoleModal">
+      <div class="modal-card modal-sm">
+        <div class="modal-header">
+          <h3>Beralih Role</h3>
+          <button class="btn-close" id="btnCloseKdsRole">&times;</button>
+        </div>
+        <div class="modal-body" style="display:flex; flex-direction:column; gap:10px;">
+          <a href="index.html" class="btn btn-secondary btn-lg role-choice-card">
+            <div>
+              <strong>Mode Kasir (POS)</strong>
+              <small>Kembali ke layar transaksi kasir</small>
+            </div>
+          </a>
+          <a href="admin.html" class="btn btn-secondary btn-lg role-choice-card">
+            <div>
+              <strong>Mode Owner (Admin)</strong>
+              <small>Laporan omset & pengaturan (Wajib PIN)</small>
+            </div>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="js/storage.js"></script>
+    <script src="js/dapur.js"></script>
+    <script>
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("./sw.js").catch(() => {});
+        });
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,33 @@
+name: Bojoloro POS CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Check JavaScript syntax
+        run: |
+          node --check js/storage.js
+          node --check js/qrcode.js
+          node --check js/xlsx-export.js
+          node --check js/kasir.js
+          node --check js/dapur.js
+          node --check js/admin.js
+          node --check server.js
+          node --check tests/smoke.test.js
+
+      - name: Run automated POS smoke & resilience tests
+        run: node tests/smoke.test.js

@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Poster QR Ulasan Pelanggan - Mie Ayam Bojoloro</title>
+    <style>
+      :root {
+        --espresso: #2C1608;
+        --wood: #4A2711;
+        --gold: #F5B700;
+        --cream: #FFF8E7;
+        --bg: #F7F3EC;
+        --text: #23140A;
+        --muted: #6E5A4C;
+        --border: #E6DDD0;
+      }
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      body {
+        font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+        padding: 20px;
+      }
+      .top-actions {
+        margin-bottom: 18px;
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        justify-content: center;
+        align-items: center;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 10px 18px;
+        font-family: inherit;
+        font-size: 0.92rem;
+        font-weight: 800;
+        border-radius: 12px;
+        border: 1.5px solid transparent;
+        cursor: pointer;
+        text-decoration: none;
+      }
+      .btn-primary { background: linear-gradient(135deg, #FFD020, #F5B700); color: var(--espresso); border-color: #D99B00; }
+      .btn-secondary { background: #FFFFFF; color: var(--text); border-color: var(--border); }
+      .select-table {
+        padding: 10px 14px;
+        border-radius: 12px;
+        border: 1.5px solid var(--border);
+        font-family: inherit;
+        font-weight: 700;
+        background: #FFFFFF;
+      }
+
+      .table-stand-card {
+        width: 410px;
+        max-width: 100%;
+        background: #FFFFFF;
+        border: 2px solid var(--border);
+        border-top: 8px solid var(--espresso);
+        border-radius: 20px;
+        padding: 28px 22px;
+        text-align: center;
+        box-shadow: 0 12px 28px rgba(44, 22, 8, 0.12);
+      }
+      .logo-img {
+        width: 158px;
+        height: auto;
+        background: transparent;
+        border-radius: 0;
+        margin-bottom: 10px;
+        filter: drop-shadow(0 6px 12px rgba(44, 22, 8, 0.28));
+      }
+      .brand-title { font-size: 1.5rem; font-weight: 900; color: var(--espresso); }
+      .brand-sub { font-size: 0.85rem; color: var(--muted); font-weight: 700; }
+      .tagline-box {
+        background: var(--cream);
+        border-left: 4px solid var(--gold);
+        padding: 9px 12px;
+        border-radius: 8px;
+        margin: 14px 0 18px 0;
+        font-size: 0.88rem;
+        font-weight: 700;
+        color: var(--wood);
+      }
+      .qr-frame {
+        background: #FFFFFF;
+        padding: 14px;
+        border-radius: 16px;
+        border: 2px solid var(--border);
+        display: inline-block;
+        margin-bottom: 14px;
+        cursor: pointer;
+      }
+      .instruction-text { font-size: 1.05rem; font-weight: 900; color: var(--espresso); margin-bottom: 4px; }
+      .sub-instruction { font-size: 0.82rem; color: var(--muted); margin-bottom: 16px; }
+      .table-number-badge {
+        display: inline-block;
+        background: var(--espresso);
+        color: var(--gold);
+        font-weight: 900;
+        font-size: 1.05rem;
+        padding: 8px 26px;
+        border-radius: 999px;
+        border: 2px solid var(--gold);
+      }
+      .address-foot {
+        margin-top: 14px;
+        font-size: 0.76rem;
+        color: var(--muted);
+        font-weight: 700;
+      }
+
+      /* Modal Feedback */
+      .modal-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(24, 12, 5, 0.65);
+        z-index: 999;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+      }
+      .modal-overlay.active { display: flex; }
+      .modal-card {
+        background: #FFFFFF;
+        border-radius: 18px;
+        width: 100%;
+        max-width: 460px;
+        padding: 24px;
+        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.2);
+      }
+      .modal-card h3 { font-size: 1.25rem; color: var(--espresso); margin-bottom: 4px; }
+      .form-group { margin-bottom: 12px; text-align: left; }
+      .form-group label { display: block; font-size: 0.82rem; font-weight: 800; margin-bottom: 4px; color: var(--muted); }
+      .form-control {
+        width: 100%;
+        padding: 10px 12px;
+        border: 1.5px solid var(--border);
+        border-radius: 10px;
+        font-family: inherit;
+        font-size: 0.92rem;
+      }
+      .star-rating { display: flex; gap: 8px; font-size: 1.7rem; cursor: pointer; }
+      .star-rating span { opacity: 0.3; }
+      .star-rating span.selected { opacity: 1; }
+
+      @media print {
+        body { background: #FFFFFF; padding: 0; justify-content: flex-start; }
+        .top-actions, .modal-overlay { display: none !important; }
+        .table-stand-card {
+          border: 2px solid #000000;
+          border-top: 8px solid #000000;
+          box-shadow: none;
+          margin: 12px auto;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="top-actions">
+      <select id="posterTablePicker" class="select-table" title="Pilih nomor meja untuk dicetak">
+        <option value="Meja 01">Meja 01</option>
+        <option value="Meja 02">Meja 02</option>
+        <option value="Meja 03">Meja 03</option>
+        <option value="Meja 04">Meja 04</option>
+        <option value="Meja 05">Meja 05</option>
+        <option value="Meja 06">Meja 06</option>
+        <option value="Meja 07">Meja 07</option>
+        <option value="Meja 08">Meja 08</option>
+        <option value="Meja 09">Meja 09</option>
+        <option value="Meja 10">Meja 10</option>
+        <option value="Meja 11">Meja 11</option>
+        <option value="Meja 12">Meja 12</option>
+        <option value="Meja 13">Meja 13</option>
+        <option value="Meja 14">Meja 14</option>
+        <option value="Meja 15">Meja 15</option>
+      </select>
+      <button type="button" class="btn btn-primary" onclick="window.print()">
+        <svg class="lucide-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+          <path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6" />
+          <rect width="12" height="8" x="6" y="14" rx="1" />
+        </svg>
+        <span>Cetak Poster Meja</span>
+      </button>
+      <button type="button" class="btn btn-secondary" onclick="openFeedbackModal()">
+        <svg class="lucide-icon lucide-accent" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4" />
+          <path d="M2 6h4" />
+          <path d="M2 10h4" />
+          <path d="M2 14h4" />
+          <path d="M2 18h4" />
+          <path d="M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z" />
+        </svg>
+        <span>Isi Ulasan Sekarang</span>
+      </button>
+      <a href="index.html" class="btn btn-secondary">← Kasir</a>
+    </div>
+
+    <div class="table-stand-card">
+      <img src="images/logo-bojoloro.png" alt="Mie Ayam Bojoloro" class="logo-img" />
+      <h1 class="brand-title">Mie Ayam Bojoloro</h1>
+      <p class="brand-sub">Pilihan Pecinta Mie Ayam Indonesia</p>
+
+      <div class="tagline-box">"Sejak 2003, Setia Menjaga Rasa"</div>
+
+      <div class="qr-frame" id="posterQrFrame" onclick="openFeedbackModal()" title="Klik atau scan QR untuk membuka formulir ulasan">
+        <div id="posterQrBox" style="width:170px; height:170px; display:flex; align-items:center; justify-content:center;"></div>
+      </div>
+
+      <div class="instruction-text">ULASAN & SARAN PELANGGAN</div>
+      <p class="sub-instruction">Masukan Anda langsung diterima Owner Mie Ayam Bojoloro</p>
+
+      <div class="table-number-badge" id="posterTableBadge">MEJA 01</div>
+
+      <div class="address-foot">
+        Jl. Dr. Sumeru - Bogor • WA: 0811-1437-675<br />
+        Buka Setiap Hari 09:30 - 19:00
+      </div>
+    </div>
+
+    <!-- Modal Formulir Ulasan -->
+    <div class="modal-overlay" id="feedbackModal">
+      <div class="modal-card">
+        <h3>Formulir Ulasan & Saran</h3>
+        <p style="font-size:0.84rem; color:var(--muted); margin-bottom:14px;">Bantu kami menjaga rasa dan pelayanan terbaik sejak 2003.</p>
+
+        <form id="qrFeedbackForm">
+          <div class="form-group">
+            <label>Nomor Meja</label>
+            <select id="fbTableSelect" class="form-control" required>
+              <option value="Meja 01">Meja 01</option>
+              <option value="Meja 02">Meja 02</option>
+              <option value="Meja 03">Meja 03</option>
+              <option value="Meja 04">Meja 04</option>
+              <option value="Meja 05">Meja 05</option>
+              <option value="Meja 06">Meja 06</option>
+              <option value="Meja 07">Meja 07</option>
+              <option value="Meja 08">Meja 08</option>
+              <option value="Meja 09">Meja 09</option>
+              <option value="Meja 10">Meja 10</option>
+              <option value="Meja 11">Meja 11</option>
+              <option value="Meja 12">Meja 12</option>
+              <option value="Meja 13">Meja 13</option>
+              <option value="Meja 14">Meja 14</option>
+              <option value="Meja 15">Meja 15</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Nama Anda (Opsional)</label>
+            <input type="text" id="fbCustomerName" class="form-control" placeholder="Contoh: Ibu Ani / Pelanggan" />
+          </div>
+
+          <div class="form-group">
+            <label>Penilaian / Rating</label>
+            <div class="star-rating" id="starRating">
+              <span data-val="1" class="selected">⭐</span>
+              <span data-val="2" class="selected">⭐</span>
+              <span data-val="3" class="selected">⭐</span>
+              <span data-val="4" class="selected">⭐</span>
+              <span data-val="5" class="selected">⭐</span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Kategori</label>
+            <select id="fbCategory" class="form-control" required>
+              <option value="Makanan & Rasa">Makanan & Rasa</option>
+              <option value="Pelayanan Kasir/Dapur">Pelayanan Kasir / Dapur</option>
+              <option value="Kebersihan & Tempat">Kebersihan & Tempat</option>
+              <option value="Harga & Porsi">Harga & Porsi</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Isi Ulasan / Komplain / Saran</label>
+            <textarea id="fbComment" class="form-control" rows="3" placeholder="Tuliskan ulasan atau saran Anda..." required></textarea>
+          </div>
+
+          <div class="form-group">
+            <label>No. WhatsApp (Opsional)</label>
+            <input type="text" id="fbContact" class="form-control" placeholder="0812-xxxx-xxxx" />
+          </div>
+
+          <div style="display:flex; gap:8px; margin-top:14px;">
+            <button type="button" class="btn btn-secondary" style="flex:1;" onclick="closeFeedbackModal()">Batal</button>
+            <button type="submit" class="btn btn-primary" style="flex:2;">Kirim Ulasan</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+    <script src="js/storage.js"></script>
+    <script src="js/qrcode.js"></script>
+    <script>
+      let currentRating = 5;
+      const params = new URLSearchParams(window.location.search);
+      const paramMeja = params.get("meja");
+      const picker = document.getElementById("posterTablePicker");
+      const badge = document.getElementById("posterTableBadge");
+      const fbSel = document.getElementById("fbTableSelect");
+      const esc = window.POSStorage.escapeHtml;
+
+      (function populateDynamicTables() {
+        const st = window.POSStorage.loadState();
+        const tables = window.POSStorage.getTableList(st.settings);
+        const optsHtml = tables.map((t) => `<option value="${esc(t)}">${esc(t)}</option>`).join("");
+        if (picker) picker.innerHTML = optsHtml;
+        if (fbSel) fbSel.innerHTML = optsHtml;
+      })();
+
+      function renderTableQrCode(tableVal) {
+        const qrBox = document.getElementById("posterQrBox");
+        if (!qrBox || !window.POSQrCode) return;
+        const qrUrl = window.POSStorage.getFeedbackQrUrl({ table: tableVal });
+        qrBox.innerHTML = window.POSQrCode.renderSvg(qrUrl, {
+          size: 170,
+          darkColor: "#2C1608",
+          lightColor: "#FFFFFF",
+        });
+      }
+
+      function syncTableLabel(val) {
+        if (badge) badge.textContent = val.toUpperCase();
+        if (fbSel) fbSel.value = val;
+        if (picker) picker.value = val;
+        renderTableQrCode(val);
+      }
+
+      syncTableLabel(paramMeja || (picker ? picker.value : "Meja 01"));
+      picker.addEventListener("change", () => syncTableLabel(picker.value));
+
+      function openFeedbackModal() {
+        document.getElementById("feedbackModal").classList.add("active");
+      }
+      function closeFeedbackModal() {
+        document.getElementById("feedbackModal").classList.remove("active");
+      }
+
+      const stars = document.querySelectorAll("#starRating span");
+      stars.forEach((star) => {
+        star.addEventListener("click", () => {
+          currentRating = Math.max(1, Math.min(5, parseInt(star.dataset.val, 10) || 5));
+          stars.forEach((s) => {
+            s.classList.toggle("selected", parseInt(s.dataset.val, 10) <= currentRating);
+          });
+        });
+      });
+
+      document.getElementById("qrFeedbackForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const state = window.POSStorage.loadState();
+        const table = document.getElementById("fbTableSelect").value;
+        const name = document.getElementById("fbCustomerName").value.trim() || `Pelanggan ${table}`;
+        const category = document.getElementById("fbCategory").value;
+        const review = document.getElementById("fbComment").value.trim();
+        const contact = document.getElementById("fbContact").value.trim();
+
+        if (!review) {
+          window.POSStorage.showToast("Mohon tulis isi ulasan atau saran Anda terlebih dahulu!", "warning");
+          return;
+        }
+
+        const now = new Date();
+        const newFb = {
+          id: "FB-" + Date.now().toString().slice(-6),
+          date: `${window.POSStorage.formatDisplayDate(now)} ${window.POSStorage.formatTimeColon(now)}`,
+          name,
+          table,
+          category,
+          rating: Math.max(1, Math.min(5, Number(currentRating) || 5)),
+          review,
+          contact,
+          status: "Belum Dibaca",
+        };
+
+        if (!Array.isArray(state.feedbacks)) state.feedbacks = [];
+        state.feedbacks.unshift(newFb);
+        window.POSStorage.saveState(state);
+
+        window.POSStorage.showToast("Terima kasih! Ulasan Anda langsung terkirim ke Owner.", "success");
+        closeFeedbackModal();
+        document.getElementById("qrFeedbackForm").reset();
+        syncTableLabel(table);
+      });
+    </script>
+  </body>
+</html>

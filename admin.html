@@ -1,0 +1,767 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Mie Ayam Bojoloro - Owner & Admin Dashboard</title>
+    <link rel="manifest" href="manifest.json" />
+    <meta name="theme-color" content="#2C1608" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <link rel="apple-touch-icon" href="images/icon.svg" />
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body>
+    <!-- Top Bar Header Owner Admin -->
+    <header class="app-header">
+      <div class="header-brand">
+        <img src="images/logo-bojoloro.png" alt="Logo Mie Ayam Bojoloro" class="brand-logo-img" />
+        <div class="brand-info">
+          <h1>Bojoloro <span>OWNER</span></h1>
+          <p class="brand-tagline">Dashboard Laporan, Menu, Stok & Pengaturan</p>
+        </div>
+      </div>
+
+      <div class="header-center">
+        <div class="live-clock" id="liveClock"></div>
+        <span class="sync-pill" id="syncStatusPill">● Lokal</span>
+      </div>
+
+      <div class="header-actions">
+        <a href="poster_qr.html" target="_blank" class="btn btn-secondary btn-sm">Poster QR</a>
+        <button type="button" class="btn btn-secondary btn-sm" id="btnLockOwner" title="Kunci Kembali Panel Owner">
+          <svg class="lucide-icon lucide-accent" xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+          </svg>
+          <span>Kunci</span>
+        </button>
+        <a href="index.html" class="btn btn-primary btn-sm">Mode Kasir</a>
+      </div>
+    </header>
+
+    <!-- Admin Main Layout (HIDDEN sampai PIN Owner terverifikasi!) -->
+    <div class="admin-layout" id="adminMainShell" style="display:none;">
+      <nav class="admin-sidebar">
+        <div class="admin-nav-item active" data-tab="laporanTab">
+          <svg class="lucide-icon lucide-accent" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 3v18h18" />
+            <path d="M18 17V9" />
+            <path d="M13 17V5" />
+            <path d="M8 17v-3" />
+          </svg>
+          <span>Laporan Omset</span>
+        </div>
+        <div class="admin-nav-item" data-tab="menuTab">
+          <svg class="lucide-icon lucide-accent" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2" />
+            <path d="M7 2v20" />
+            <path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7" />
+          </svg>
+          <span>Kelola Menu &amp; Foto</span>
+        </div>
+        <div class="admin-nav-item" data-tab="stokTab">
+          <svg class="lucide-icon lucide-accent" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z" />
+            <path d="M12 22V12" />
+            <path d="m3.3 7 7.703 4.734a2 2 0 0 0 1.994 0L20.7 7" />
+            <path d="m7.5 4.27 9 5.15" />
+          </svg>
+          <span>Kelola Stok Bahan</span>
+        </div>
+        <div class="admin-nav-item" data-tab="ulasanTab">
+          <svg class="lucide-icon lucide-accent" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+          </svg>
+          <span>Ulasan Pelanggan</span>
+        </div>
+        <div class="admin-nav-item" data-tab="pengaturanTab">
+          <svg class="lucide-icon lucide-accent" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+          <span>Pengaturan &amp; Backup</span>
+        </div>
+      </nav>
+
+      <main class="admin-content">
+        <!-- TAB 1: LAPORAN OMZET -->
+        <section class="admin-tab-page active" id="laporanTab">
+          <div class="analytics-header">
+            <div>
+              <h2>Laporan Omzet & Penjualan Warung</h2>
+              <p class="text-muted">Ringkasan transaksi lunas, breakdown metode pembayaran, dan setoran kasir.</p>
+            </div>
+            <div class="analytics-actions">
+              <select id="reportRangeSelect" class="form-input" style="width:auto; min-width:160px;">
+                <option value="today">Hari Ini</option>
+                <option value="7d">7 Hari Terakhir</option>
+                <option value="month">Bulan Ini</option>
+                <option value="all">Semua Tanggal</option>
+              </select>
+              <button class="btn btn-secondary btn-sm" id="btnExportExcel">
+                <svg class="lucide-icon lucide-accent" xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="7 10 12 15 17 10" />
+                  <line x1="12" x2="12" y1="15" y2="3" />
+                </svg>
+                <span>Export Excel (.xlsx)</span>
+              </button>
+              <button class="btn btn-primary btn-sm" id="btnExportPdf">
+                <svg class="lucide-icon" xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+                  <path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6" />
+                  <rect width="12" height="8" x="6" y="14" rx="1" />
+                </svg>
+                <span>Print Laporan</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 4 Metric Summary Cards -->
+          <div class="analytics-metrics-grid">
+            <div class="metric-card">
+              <div class="metric-icon icon-green">
+                <svg class="lucide-icon" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" />
+                  <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" />
+                </svg>
+              </div>
+              <div>
+                <small>Total Omzet Lunas</small>
+                <h3 id="metricTotalRevenue" style="color:var(--success);">Rp 0</h3>
+                <small class="text-muted" id="metricRangeLabel">Periode Hari Ini</small>
+              </div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-icon icon-amber">
+                <svg class="lucide-icon" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="8" cy="21" r="1" />
+                  <circle cx="19" cy="21" r="1" />
+                  <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12" />
+                </svg>
+              </div>
+              <div>
+                <small>Transaksi Lunas</small>
+                <h3 id="metricTotalTx">0 Transaksi</h3>
+                <small class="text-muted" id="metricVoidCount">0 Void / Dibatalkan</small>
+              </div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-icon icon-blue">
+                <svg class="lucide-icon" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect width="5" height="5" x="3" y="3" rx="1" />
+                  <rect width="5" height="5" x="16" y="3" rx="1" />
+                  <rect width="5" height="5" x="3" y="16" rx="1" />
+                  <path d="M21 16h-3a2 2 0 0 0-2 2v3" />
+                  <path d="M21 21v.01" />
+                  <path d="M12 7v3a2 2 0 0 1-2 2H7" />
+                  <path d="M3 12h.01" />
+                  <path d="M12 3h.01" />
+                  <path d="M12 16v.01" />
+                  <path d="M16 12h1" />
+                  <path d="M21 12v.01" />
+                  <path d="M12 21v-1" />
+                </svg>
+              </div>
+              <div>
+                <small>QRIS &amp; Transfer EDC</small>
+                <h3 id="metricDigitalRevenue" style="color:var(--info);">Rp 0</h3>
+                <small class="text-muted" id="metricDigitalSplit">QRIS Rp 0 • EDC Rp 0</small>
+              </div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-icon icon-brown">
+                <svg class="lucide-icon" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect width="20" height="12" x="2" y="6" rx="2" />
+                  <circle cx="12" cy="12" r="2" />
+                  <path d="M6 12h.01M18 12h.01" />
+                </svg>
+              </div>
+              <div>
+                <small>Tunai Masuk (Laci)</small>
+                <h3 id="metricCashRevenue" style="color:var(--brand-wood);">Rp 0</h3>
+                <small class="text-muted" id="metricCashOutSplit">Kas Keluar Shift: Rp 0</small>
+              </div>
+            </div>
+          </div>
+
+          <!-- Hourly Chart & Top Best Sellers -->
+          <div class="analytics-row">
+            <div class="chart-card">
+              <h3>Rekap Penjualan per Jam (09:00 – 21:00)</h3>
+              <div class="bar-chart-container" id="hourlyChartContainer"></div>
+            </div>
+            <div class="ranking-card">
+              <h3>Menu Terlaris (Best Seller)</h3>
+              <ul class="best-seller-list" id="bestSellerList"></ul>
+            </div>
+          </div>
+
+          <!-- Transaction History Card -->
+          <div class="table-card">
+            <div class="card-header">
+              <h3>Riwayat Transaksi</h3>
+              <input type="text" id="searchTxInput" class="form-input" placeholder="Cari No. Struk / Pelanggan / Meja..." style="max-width:300px;" />
+            </div>
+            <div class="table-container">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th class="text-left">No. Struk</th>
+                    <th class="text-left">Waktu</th>
+                    <th class="text-left">Tipe</th>
+                    <th class="text-left">Pelanggan</th>
+                    <th class="text-right">Total</th>
+                    <th class="text-center">Metode</th>
+                    <th class="text-center">Status</th>
+                    <th class="text-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="adminTxTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Closing Reports Card -->
+          <div class="table-card" style="margin-top:20px;">
+            <div class="card-header">
+              <div>
+                <h3 style="margin:0;">
+                  <svg class="lucide-icon lucide-accent" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect width="16" height="20" x="4" y="2" rx="2" />
+                    <line x1="8" x2="16" y1="6" y2="6" />
+                    <line x1="16" x2="16" y1="14" y2="18" />
+                    <path d="M16 10h.01" />
+                    <path d="M12 10h.01" />
+                    <path d="M8 10h.01" />
+                    <path d="M12 14h.01" />
+                    <path d="M8 14h.01" />
+                    <path d="M12 18h.01" />
+                    <path d="M8 18h.01" />
+                  </svg>
+                  <span>Riwayat Laporan Closing Shift Kasir</span>
+                </h3>
+                <small class="text-muted">Rekapitulasi setoran laci kasir, modal awal, kas keluar, dan selisih.</small>
+              </div>
+            </div>
+            <div class="table-container">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th class="text-left">Tanggal & Waktu</th>
+                    <th class="text-left">Kasir</th>
+                    <th class="text-right">Total Omset</th>
+                    <th class="text-right">Target Laci</th>
+                    <th class="text-right">Setoran Fisik</th>
+                    <th class="text-right">Selisih</th>
+                    <th class="text-center">Status</th>
+                    <th class="text-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="adminClosingTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2: KELOLA MENU & FOTO PRODUK -->
+        <section class="admin-tab-page" id="menuTab">
+          <div class="analytics-header">
+            <div>
+              <h2>Kelola Katalog Menu & Foto Produk</h2>
+              <p class="text-muted">Tambah menu baru, atur kategori Bojoloro, harga, Best Seller, dan foto menu.</p>
+            </div>
+            <div class="analytics-actions">
+              <button class="btn btn-secondary btn-sm" id="btnExportMenuExcel">
+                <svg class="lucide-icon lucide-accent" xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="7 10 12 15 17 10" />
+                  <line x1="12" x2="12" y1="15" y2="3" />
+                </svg>
+                <span>Export Harga Menu (.xlsx)</span>
+              </button>
+              <button class="btn btn-secondary btn-sm" id="btnResetDefaultMenu">
+                <svg class="lucide-icon lucide-accent" xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                  <path d="M3 3v5h5" />
+                </svg>
+                <span>Reset Katalog Resmi (100)</span>
+              </button>
+              <button class="btn btn-primary" id="btnOpenAddMenuModal">
+                <svg class="lucide-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M5 12h14" />
+                  <path d="M12 5v14" />
+                </svg>
+                <span>Tambah Menu Baru</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="admin-menu-toolbar">
+            <input type="text" id="adminMenuSearch" class="form-input" placeholder="Cari nama menu di katalog..." style="max-width:300px;" />
+            <select id="adminMenuCatFilter" class="form-input" style="max-width:220px;"></select>
+          </div>
+
+          <div class="admin-menu-grid" id="adminMenuGrid"></div>
+        </section>
+
+        <!-- TAB 3: KELOLA STOK -->
+        <section class="admin-tab-page" id="stokTab">
+          <div class="analytics-header">
+            <div>
+              <h2>Kelola Stok & Bahan Baku</h2>
+              <p class="text-muted">Pantau sisa bahan baku. Stok terpotong otomatis saat transaksi jika fitur diaktifkan.</p>
+            </div>
+            <button class="btn btn-primary" id="btnOpenAddStockModal">+ Tambah Bahan Baku</button>
+          </div>
+
+          <div class="table-card">
+            <div class="table-container">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th class="text-left">Nama Bahan Baku</th>
+                    <th class="text-center">Stok Saat Ini</th>
+                    <th class="text-right">Batas Minimal</th>
+                    <th class="text-center">Status</th>
+                    <th class="text-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="stockTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 4: ULASAN PELANGGAN -->
+        <section class="admin-tab-page" id="ulasanTab">
+          <div class="analytics-header">
+            <div>
+              <h2>Ulasan & Komplain Pelanggan</h2>
+              <p class="text-muted" id="feedbackStatsSummary">Masukan pelanggan dari QR Meja.</p>
+            </div>
+            <a href="poster_qr.html" target="_blank" class="btn btn-secondary">
+              <svg class="lucide-icon lucide-accent" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+                <path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6" />
+                <rect width="12" height="8" x="6" y="14" rx="1" />
+              </svg>
+              <span>Cetak Poster QR Meja</span>
+            </a>
+          </div>
+
+          <div class="table-card">
+            <div class="table-container">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th class="text-left">Pelanggan / Meja</th>
+                    <th class="text-left">Tanggal</th>
+                    <th class="text-center">Rating</th>
+                    <th class="text-left">Kategori & Ulasan</th>
+                    <th class="text-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="feedbackTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 5: PENGATURAN SISTEM -->
+        <section class="admin-tab-page" id="pengaturanTab">
+          <div class="analytics-header">
+            <div>
+              <h2>Pengaturan Warung, Keamanan & Backup</h2>
+              <p class="text-muted">Atur profil Mie Ayam Bojoloro pada struk, PIN Owner, dan sinkronisasi data.</p>
+            </div>
+          </div>
+
+          <div class="settings-grid">
+            <div class="table-card">
+              <h3>
+                <svg class="lucide-icon lucide-accent" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7" />
+                  <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />
+                  <path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4" />
+                  <path d="M2 7h20" />
+                  <path d="M22 7v3a2 2 0 0 1-2 2a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12a2 2 0 0 1-2-2V7" />
+                </svg>
+                <span>Profil Warung &amp; Struk</span>
+              </h3>
+              <div class="form-group">
+                <label class="field-label">Nama Warung</label>
+                <input type="text" id="setStoreName" class="form-input" />
+              </div>
+              <div class="form-group">
+                <label class="field-label">Alamat</label>
+                <input type="text" id="setStoreAddress" class="form-input" />
+              </div>
+              <div class="form-group">
+                <label class="field-label">No. Telepon / WhatsApp</label>
+                <input type="text" id="setStorePhone" class="form-input" />
+              </div>
+              <div class="form-group">
+                <label class="field-label">Jam Operasional</label>
+                <input type="text" id="setOpenHours" class="form-input" />
+              </div>
+              <div class="form-group">
+                <label class="field-label">Jumlah Meja Warung</label>
+                <input type="number" id="setTableCount" class="form-input" min="1" max="50" />
+              </div>
+              <div class="form-group">
+                <label class="field-label">Pesan Footer Struk</label>
+                <input type="text" id="setStoreFooter" class="form-input" />
+              </div>
+              <button type="button" class="btn btn-primary btn-block" id="btnSaveProfileSettings">Simpan Profil Warung</button>
+            </div>
+
+            <div class="table-card">
+              <h3>Operasional, Printer &amp; PIN Owner</h3>
+              <div class="form-group">
+                <label class="field-label">Ukuran Kertas Thermal</label>
+                <select id="setPaperSize" class="form-input">
+                  <option value="58mm">58mm (Printer Kasir Mini)</option>
+                  <option value="80mm">80mm (Printer Kasir Lebar)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="field-label">Pajak / PB1 (%)</label>
+                <input type="number" id="setTaxRate" class="form-input" min="0" max="25" />
+              </div>
+              <div class="form-group">
+                <label class="checkbox-confirm">
+                  <input type="checkbox" id="setKdsEnabled" />
+                  <span>Aktifkan Mode Dapur / Layar KDS (Opsional — nyalakan jika ada perangkat khusus di dapur)</span>
+                </label>
+              </div>
+              <div class="form-group">
+                <label class="checkbox-confirm">
+                  <input type="checkbox" id="setAutoDeductStock" />
+                  <span>Potong stok bahan otomatis saat transaksi & blokir menu jika habis</span>
+                </label>
+              </div>
+              <div class="form-group">
+                <label class="checkbox-confirm">
+                  <input type="checkbox" id="setSoundEnabled" />
+                  <span>Bunyikan notifikasi suara chime Kasir & Dapur</span>
+                </label>
+              </div>
+              <div class="form-group">
+                <label class="field-label">Ubah PIN Owner (4–6 digit angka)</label>
+                <input type="password" id="setNewOwnerPin" class="form-input" placeholder="Kosongkan jika tidak diubah" maxlength="6" />
+              </div>
+              <button type="button" class="btn btn-primary btn-block" id="btnSaveOpsSettings">Simpan Pengaturan Operasional</button>
+            </div>
+
+            <div class="table-card">
+              <h3>Sinkronisasi, Backup &amp; Uji Coba</h3>
+              <p class="text-muted" style="font-size:0.86rem; margin-bottom:10px;">
+                Status koneksi: <strong id="adminSyncModeLabel">Mode Lokal</strong>.<br />
+                Untuk sinkronisasi real-time antar tablet Kasir &amp; Dapur lewat WiFi warung, jalankan <code>node server.js</code> di komputer utama.
+              </p>
+              <div style="display:flex; flex-direction:column; gap:10px;">
+                <button type="button" class="btn btn-primary" id="btnExportBackup">Export Backup JSON</button>
+                <button type="button" class="btn btn-secondary" id="btnImportBackup">Restore Backup JSON</button>
+                <button type="button" class="btn btn-secondary" id="btnRecoverEmergencyMirror">Pulihkan Snapshot Darurat (Mati Lampu)</button>
+                <input type="file" id="importBackupFileInput" accept=".json" style="display:none;" />
+                <hr style="border:none; border-top:1px dashed var(--border-color); margin:4px 0;" />
+                <button type="button" class="btn btn-secondary" id="btnSeedDemoData">Muat Contoh Transaksi Hari Ini (Simulasi)</button>
+                <button type="button" class="btn btn-secondary" id="btnClearTransactionsOnly" style="color:var(--danger);">Bersihkan Data Transaksi Uji Coba</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- MODAL: OWNER PIN VERIFICATION (FULL GATE) -->
+    <div class="modal-overlay" id="ownerPinModal">
+      <div class="modal-card modal-sm">
+        <div class="modal-header">
+          <h3>
+            <svg class="lucide-icon lucide-accent" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+            </svg>
+            <span>Verifikasi PIN Owner</span>
+          </h3>
+        </div>
+        <div class="modal-body">
+          <label class="field-label">Masukkan PIN Akses Admin/Owner:</label>
+          <input type="password" id="ownerPinDisplay" readonly placeholder="••••" class="pin-display-input" />
+          <div class="keypad-grid">
+            <button class="keypad-btn owner-keypad-btn" data-key="1">1</button>
+            <button class="keypad-btn owner-keypad-btn" data-key="2">2</button>
+            <button class="keypad-btn owner-keypad-btn" data-key="3">3</button>
+            <button class="keypad-btn owner-keypad-btn" data-key="4">4</button>
+            <button class="keypad-btn owner-keypad-btn" data-key="5">5</button>
+            <button class="keypad-btn owner-keypad-btn" data-key="6">6</button>
+            <button class="keypad-btn owner-keypad-btn" data-key="7">7</button>
+            <button class="keypad-btn owner-keypad-btn" data-key="8">8</button>
+            <button class="keypad-btn owner-keypad-btn" data-key="9">9</button>
+            <button class="keypad-btn owner-keypad-btn key-danger" data-key="C">C</button>
+            <button class="keypad-btn owner-keypad-btn" data-key="0">0</button>
+            <button class="keypad-btn owner-keypad-btn key-success" data-key="OK">OK</button>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <a href="index.html" class="btn btn-secondary btn-block">← Kembali ke Layar Kasir</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: TAMBAH / EDIT MENU PRODUK -->
+    <div class="modal-overlay" id="addMenuModal">
+      <div class="modal-card modal-sm">
+        <div class="modal-header">
+          <h3 id="addMenuModalTitle">Tambah Menu Produk Baru</h3>
+          <button class="btn-close" id="btnCloseAddMenu">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="field-label">Nama Menu Produk</label>
+            <input type="text" id="newMenuName" class="form-input" placeholder="Contoh: Mie Ayam Bakso Urat" />
+          </div>
+          <div class="form-group">
+            <label class="field-label">Kategori Menu</label>
+            <select id="newMenuCat" class="form-input"></select>
+          </div>
+          <div class="meta-row">
+            <div class="form-group">
+              <label class="field-label">Harga Warung (Rp)</label>
+              <input type="number" id="newMenuPrice" class="form-input" min="500" placeholder="20000" />
+            </div>
+            <div class="form-group">
+              <label class="field-label">Harga Ojol / Online (Rp)</label>
+              <input type="number" id="newMenuOjolPrice" class="form-input" min="0" placeholder="25900" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="field-label">Deskripsi Singkat</label>
+            <input type="text" id="newMenuDesc" class="form-input" placeholder="Deskripsi rasa atau topping..." />
+          </div>
+          <div class="form-group">
+            <label class="checkbox-confirm">
+              <input type="checkbox" id="newMenuBestSeller" />
+              <span>Tandai sebagai Menu Best Seller (★)</span>
+            </label>
+          </div>
+          <div class="form-group">
+            <label class="field-label">Opsi Varian Cepat (pisahkan koma, opsional)</label>
+            <input type="text" id="newMenuQuickOptions" class="form-input" placeholder="Contoh: Anget, Panas" />
+          </div>
+          <div class="form-group">
+            <label class="field-label">URL / Upload Foto Menu (Otomatis dikompresi)</label>
+            <input type="text" id="newMenuImgUrl" class="form-input" placeholder="images/mie_ayam_komplit.jpg (opsional)" style="margin-bottom:6px;" />
+            <input type="file" id="newMenuImgFile" accept="image/*" />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" id="btnCancelAddMenu">Batal</button>
+          <button class="btn btn-primary" id="btnSaveNewMenu">Simpan Menu</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: TAMBAH / EDIT STOK BAHAN BAKU -->
+    <div class="modal-overlay" id="stockModal">
+      <div class="modal-card modal-sm">
+        <div class="modal-header">
+          <h3 id="stockModalTitle">Tambah Bahan Baku</h3>
+          <button class="btn-close" id="btnCloseStockModal">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="field-label">Nama Bahan Baku</label>
+            <input type="text" id="stockNameInput" class="form-input" placeholder="Contoh: Ceker Ayam" />
+          </div>
+          <div class="form-group">
+            <label class="field-label">Jumlah Stok</label>
+            <input type="number" id="stockQtyInput" class="form-input" min="0" placeholder="50" />
+          </div>
+          <div class="form-group">
+            <label class="field-label">Satuan</label>
+            <select id="stockUnitInput" class="form-input">
+              <option value="porsi">porsi</option>
+              <option value="pcs">pcs</option>
+              <option value="botol">botol</option>
+              <option value="gelas">gelas</option>
+              <option value="buah">buah</option>
+              <option value="kg">kg</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="field-label">Batas Minimal Alert</label>
+            <input type="number" id="stockMinInput" class="form-input" min="0" value="10" />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" id="btnCancelStockModal">Batal</button>
+          <button class="btn btn-primary" id="btnSaveStockModal">Simpan Stok</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: STRUK THERMAL -->
+    <div class="modal-overlay" id="receiptModal">
+      <div class="modal-card modal-sm">
+        <div class="modal-header">
+          <h3>Struk Pembayaran</h3>
+          <button class="btn-close" id="btnCloseReceipt">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="thermal-receipt" id="receiptPrintArea">
+            <div class="receipt-head">
+              <div id="receiptHalalContainer" class="receipt-halal-wrap"></div>
+              <h3 id="receiptStoreName">MIE AYAM BOJOLORO</h3>
+              <small id="receiptStoreAddress">Jl. Dr. Sumeru - Bogor</small><br />
+              <small id="receiptStorePhone">Telp: 0811-1437-675</small><br />
+              <small id="receiptTxId">TRX-000</small>
+            </div>
+            <hr class="receipt-hr" />
+            <div class="receipt-row"><span id="receiptDateTime"></span><span id="receiptType">Dine-in</span></div>
+            <div class="receipt-row"><span id="receiptCustomer" style="font-weight:700;">Pelanggan</span><span id="receiptCashier">Kasir</span></div>
+            <hr class="receipt-hr" />
+            <div id="receiptItemsList"></div>
+            <hr class="receipt-hr" />
+            <div class="receipt-row"><span>Subtotal:</span><span id="receiptSubtotal">Rp 0</span></div>
+            <div class="receipt-row"><span>Pajak:</span><span id="receiptTax">Rp 0</span></div>
+            <div class="receipt-row receipt-total-row"><span>TOTAL:</span><span id="receiptTotal">Rp 0</span></div>
+            <hr class="receipt-hr" />
+            <div class="receipt-row"><span>Metode:</span><span id="receiptPayMethod">Tunai</span></div>
+            <div class="receipt-row"><span>Diterima:</span><span id="receiptPayGiven">Rp 0</span></div>
+            <div class="receipt-row"><span>Kembali:</span><span id="receiptChange">Rp 0</span></div>
+            <div class="receipt-foot">
+              <small id="receiptFooterMsg">Terima Kasih!</small>
+              <div class="receipt-qr-wrap">
+                <div id="receiptQrContainer" class="receipt-qr-box"></div>
+                <small class="receipt-qr-title">Scan QR untuk Ulasan Mie Ayam Bojoloro</small>
+                <small id="receiptFootAddress" class="receipt-qr-addr">Jl. Dr. Sumeru - Bogor • Telp: 0811-1437-675</small>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" id="btnFinishReceipt">Selesai</button>
+          <button class="btn btn-primary" id="btnPrintReceiptAdmin">
+            <svg class="lucide-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+              <path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6" />
+              <rect width="12" height="8" x="6" y="14" rx="1" />
+            </svg>
+            <span>Cetak Struk</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: DETAIL TRANSAKSI -->
+    <div class="modal-overlay" id="txDetailModal">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3>Detail Rincian Transaksi</h3>
+          <button class="btn-close" id="btnCloseTxDetail">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="tx-detail-head">
+            <div>
+              <h4 id="tdTxId">TRX-000</h4>
+              <small id="tdDateTime" class="text-muted"></small>
+            </div>
+            <div style="text-align:right;">
+              <span id="tdType" class="badge badge-warning">Dine-in</span>
+              <strong id="tdCustomer" style="display:block; margin-top:4px;"></strong>
+            </div>
+          </div>
+          <div id="tdItemsList" class="checkout-summary-box"></div>
+          <div class="checkout-summary-box">
+            <div class="checkout-detail-item"><span>Subtotal:</span><strong id="tdSubtotal">Rp 0</strong></div>
+            <div class="checkout-detail-item"><span>Pajak:</span><strong id="tdTax">Rp 0</strong></div>
+            <div class="checkout-detail-item total-row"><span>Total Bayar:</span><strong id="tdTotal" class="text-primary">Rp 0</strong></div>
+            <hr style="margin:8px 0; border:none; border-top:1px dashed var(--border-color);" />
+            <div class="checkout-detail-item"><span>Metode:</span><strong id="tdPayMethod">Tunai</strong></div>
+            <div class="checkout-detail-item"><span>Diterima:</span><strong id="tdPayGiven">Rp 0</strong></div>
+            <div class="checkout-detail-item"><span>Kembalian:</span><strong id="tdChange" style="color:var(--success);">Rp 0</strong></div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" id="btnFinishTxDetail">Tutup</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: DETAIL LAPORAN CLOSING SHIFT -->
+    <div class="modal-overlay" id="csDetailModal">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3>
+            <svg class="lucide-icon lucide-accent" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect width="16" height="20" x="4" y="2" rx="2" />
+              <line x1="8" x2="16" y1="6" y2="6" />
+              <line x1="16" x2="16" y1="14" y2="18" />
+              <path d="M16 10h.01" />
+              <path d="M12 10h.01" />
+              <path d="M8 10h.01" />
+              <path d="M12 14h.01" />
+              <path d="M8 14h.01" />
+              <path d="M12 18h.01" />
+              <path d="M8 18h.01" />
+            </svg>
+            <span>Detail Laporan Closing Shift</span>
+          </h3>
+          <button class="btn-close" id="btnCloseCsDetail">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="closing-summary-banner">
+            <div>
+              <h4 id="csdDateTime" style="margin:0;"></h4>
+              <small id="csdCashier" class="text-muted"></small>
+            </div>
+            <span id="csdStatusBadge" class="badge badge-success">Sesuai</span>
+          </div>
+          <div class="closing-kpi-grid">
+            <div class="closing-kpi-box">
+              <small>TOTAL OMSET</small>
+              <strong id="csdTotalOmset" class="text-primary">Rp 0</strong>
+            </div>
+            <div class="closing-kpi-box">
+              <small>TRANSAKSI & PORSI</small>
+              <strong id="csdTxCount">0</strong>
+            </div>
+          </div>
+          <div class="checkout-summary-box">
+            <div class="checkout-detail-item"><span>Modal Awal Laci:</span><strong id="csdOpeningCash">Rp 0</strong></div>
+            <div class="checkout-detail-item"><span>Kas Keluar Shift:</span><strong id="csdCashOut" style="color:var(--danger);">Rp 0</strong></div>
+            <div class="checkout-detail-item"><span>Target Tunai Laci:</span><strong id="csdTotalCash">Rp 0</strong></div>
+            <div class="checkout-detail-item"><span>QRIS:</span><strong id="csdTotalQris" style="color:var(--info);">Rp 0</strong></div>
+            <div class="checkout-detail-item"><span>Transfer / EDC:</span><strong id="csdTotalTransfer" style="color:#7c3aed;">Rp 0</strong></div>
+          </div>
+          <div class="closing-drawer-box">
+            <div class="checkout-detail-item"><span>Setoran Fisik Kasir:</span><strong id="csdActualCash">Rp 0</strong></div>
+            <div class="checkout-detail-item"><span>Selisih Laci:</span><strong id="csdDiffVal">Rp 0</strong></div>
+            <small id="csdNotes" class="text-muted" style="display:block; margin-top:6px;"></small>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" id="btnFinishCsDetail">Tutup</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="printThermalHost" aria-hidden="true"></div>
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="js/storage.js"></script>
+    <script src="js/qrcode.js"></script>
+    <script src="js/xlsx-export.js"></script>
+    <script src="js/admin.js"></script>
+    <script>
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("./sw.js").catch(() => {});
+        });
+      }
+    </script>
+  </body>
+</html>
